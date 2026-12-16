@@ -1,0 +1,24 @@
+[package]
+name = "candle-clash"
+version = "0.1.0"
+description = "Candle Clash — 30s LONG/SHORT duels on MagicBlock Ephemeral Rollups + VRF card packs (Solana Blitz v11)"
+edition = "2021"
+
+[lib]
+crate-type = ["cdylib", "lib"]
+name = "candle_clash"
+
+[features]
+default = []
+cpi = ["no-entrypoint"]
+no-entrypoint = []
+no-idl = []
+no-log-ix-name = []
+idl-build = ["anchor-lang/idl-build"]
+custom-heap = []
+custom-panic = []
+anchor-debug = []
+
+[dependencies]
+anchor-lang = { version = "1.2.2", features = ["init-if-needed"] }
+ephemeral-rollups-sdk = { version = "0.20.1", features = ["anchor", "vrf"] }

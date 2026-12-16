@@ -1,0 +1,10 @@
+{
+  "name": "candle-clash-anchor",
+  "private": true,
+  "type": "module",
+  "scripts": { "e2e": "node scripts/devnet-e2e.mjs" },
+  "dependencies": {
+    "@magicblock-labs/ephemeral-rollups-sdk": "0.20.1",
+    "@solana/web3.js": "^1.98.0"
+  }
+}

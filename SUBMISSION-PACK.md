@@ -1,6 +1,6 @@
 # Candle Clash — Solana Blitz v11 submission pack
 
-Deadline: 2026-12-22 18:00 UTC+8. Submit at
+Deadline: 2026-12-20 (per build.magicblock.app submission site; $2,000 USDC pool). Submit at
 https://build.magicblock.app/?event=18&stage=blitz (Proof of Work form).
 Registration: https://luma.com/9psgd8hp (free General Admission).
 
@@ -38,9 +38,7 @@ Metaplex card minting on commit.
   https://explorer.solana.com/address/BGDau2oSTwtWnAQDhUQAh4Tn79H5EK8aq97QMb2MJFtu?cluster=devnet
 - ER/VRF proof txs: see anchor/devnet-proof.json (delegate, ER rounds,
   VRF pack callback, commit/undelegate signatures + explorer links)
-- Prize payout wallet (Solana): read from
-  ~/workspace/user/solana-receive-address.txt at submit time (do not paste
-  into public docs before the form asks)
+- Prize payout wallet (Solana): fill in the submission form only
 
 ## 2-minute video script
 0:00 Hook: "30 seconds. Long or short. Call the candle."

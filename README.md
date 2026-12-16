@@ -14,13 +14,15 @@ session-key, zero-fee, ~10ms moves; pack rarity from MagicBlock VRF;
 results commit back to Solana base layer where cards can be minted as
 owned assets. See `magicblock-integration.ts` for the exact flow.
 
-## Status / roadmap to submission (deadline 2026-12-22 18:00 UTC+8)
+## Status (submission deadline 2026-12-20 per build.magicblock.app, $2,000 pool)
 - [x] Playable MVP demo + tested core logic (`node test-core.js`)
-- [ ] Anchor program (GameState PDA, place_position, settle, VRF callback)
-- [ ] Deploy to Solana devnet + MagicBlock ER devnet, wire session keys
-- [ ] Public demo URL + 2-min video + submit at build.magicblock.app
-Blocker for onchain steps: no Anchor/Solana toolchain or funded devnet
-wallet in this workspace yet (install + faucet, zero real funds).
+- [x] Anchor program (GameState PDA, place_position, settle, VRF callback)
+- [x] Deployed to Solana devnet: `BGDau2oSTwtWnAQDhUQAh4Tn79H5EK8aq97QMb2MJFtu`
+  https://explorer.solana.com/address/BGDau2oSTwtWnAQDhUQAh4Tn79H5EK8aq97QMb2MJFtu?cluster=devnet
+- [x] Full devnet e2e: delegate -> 3 ER rounds (3 wins) -> VRF card pack
+  -> commit/undelegate -> base-layer state verified. Signatures in
+  `anchor/devnet-proof.json` (rerun: `cd anchor && node scripts/devnet-e2e.mjs`)
+- [ ] 2-min video + submit at build.magicblock.app
 
 ## Tests
 `node test-core.js` → settlement, streak cap, price engine, card rarity.

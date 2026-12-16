@@ -1,0 +1,48 @@
+{
+  "program": "BGDau2oSTwtWnAQDhUQAh4Tn79H5EK8aq97QMb2MJFtu",
+  "wallet": "C9oWB2V77L4ZLtWgj49oNELLyECJbi3kRN6SCtCu7SFY",
+  "gamePda": "48GZU1YZiA5ophdgcWt2MjgyH9ZBjrVnbjDgFimVuLES",
+  "baseRpc": "https://api.devnet.solana.com",
+  "steps": {
+    "initialize": "skipped-existing",
+    "delegate": "2mbTYDsF3FL37ekpeP5vbmJ9KLU9DEMD4FsEq3tFYH291JdnTFNMG7rfDjaGiF5nzayiTJLVvAUSKdpQZFLVmHkF",
+    "place_round_1": "oGzFMMhvhR8PJaaa5QgdZmchiZPu6cguuYujQSyP2J2CCvWPQM77JQxKxMUUjF7jqNAP6gaygdcx5TrTUZs5Kqa",
+    "settle_round_1": "8xusaM5dJxsxhU9LuqN9Qi1h3bZUvWLRdZCvbyFwGoRUDXkM8qPUfuSradJBRVZtZPs46xYeAuL4kbMfiLtEShV",
+    "place_round_2": "rVZTQ59v6GMK7hBroEPrXB4WjSaVyhF7aTfzq6ysoK9VgxbvRyJUiqrwJTeh4SV6njySCDYXCSrPbn9WQZqsvRK",
+    "settle_round_2": "4sruwd2K93Ji4HHgry4KtEQGU7WbxPBLcG7ZGxWL1Dov9royR4wBice1QcJUoQrdRwkPiEhzicFqrqdQj42QoPzB",
+    "place_round_3": "2r3tsCXjN4z6AZhL2vEnqLkFKrePknzrTphCsTpWdePWPCofDj291RVpTmzdRNrWHb5iUXGGSEUshHYCQwDAB1e6",
+    "settle_round_3": "LQ37zKr6BoFHXh44g5aHcUW8ogqDwpv7GNxjTnR2ov4diRHaByEAM1E4gTxFfp9Vo3Pr6PTC7ReypcQ6DUho4j1",
+    "request_card_pack": "4BsqK41Mbsq4HuBgBfDAnxKK66jBrwfq7fVPuvbhguChxQ5ESeUt9KeSDWZ3WZTU3af2TjJ8XSmRVRJSmYiiDzvz",
+    "commit_and_undelegate": "4cRfwRpEWdNNsis6b3ziZdN4PWGG4YtywzDB19Tp9VTe8YHNs3e8VhEnkZv8LUyiSw5UFTabSeWePjTorRwS9yvQ"
+  },
+  "erEndpoint": "https://devnet-as.magicblock.app/",
+  "vrfProgramIdentity": "9HNUyo9teXcwvaKJUxLgfFGbXRPETyg692a2AQtJy4K2",
+  "finalState": {
+    "balance": 1100,
+    "lastPnl": 39,
+    "entry": 150000000,
+    "stake": 0,
+    "wins": 3,
+    "losses": 0,
+    "rounds": 3,
+    "packs": 1,
+    "streak": 3,
+    "side": 0,
+    "open": false,
+    "cardRarity": 1,
+    "cardIndex": 6,
+    "cardPower": 48
+  },
+  "finalOwner": "BGDau2oSTwtWnAQDhUQAh4Tn79H5EK8aq97QMb2MJFtu",
+  "explorer": {
+    "delegate": "https://explorer.solana.com/tx/2mbTYDsF3FL37ekpeP5vbmJ9KLU9DEMD4FsEq3tFYH291JdnTFNMG7rfDjaGiF5nzayiTJLVvAUSKdpQZFLVmHkF?cluster=devnet",
+    "place_round_1": "https://explorer.solana.com/tx/oGzFMMhvhR8PJaaa5QgdZmchiZPu6cguuYujQSyP2J2CCvWPQM77JQxKxMUUjF7jqNAP6gaygdcx5TrTUZs5Kqa?cluster=devnet",
+    "settle_round_1": "https://explorer.solana.com/tx/8xusaM5dJxsxhU9LuqN9Qi1h3bZUvWLRdZCvbyFwGoRUDXkM8qPUfuSradJBRVZtZPs46xYeAuL4kbMfiLtEShV?cluster=devnet",
+    "place_round_2": "https://explorer.solana.com/tx/rVZTQ59v6GMK7hBroEPrXB4WjSaVyhF7aTfzq6ysoK9VgxbvRyJUiqrwJTeh4SV6njySCDYXCSrPbn9WQZqsvRK?cluster=devnet",
+    "settle_round_2": "https://explorer.solana.com/tx/4sruwd2K93Ji4HHgry4KtEQGU7WbxPBLcG7ZGxWL1Dov9royR4wBice1QcJUoQrdRwkPiEhzicFqrqdQj42QoPzB?cluster=devnet",
+    "place_round_3": "https://explorer.solana.com/tx/2r3tsCXjN4z6AZhL2vEnqLkFKrePknzrTphCsTpWdePWPCofDj291RVpTmzdRNrWHb5iUXGGSEUshHYCQwDAB1e6?cluster=devnet",
+    "settle_round_3": "https://explorer.solana.com/tx/LQ37zKr6BoFHXh44g5aHcUW8ogqDwpv7GNxjTnR2ov4diRHaByEAM1E4gTxFfp9Vo3Pr6PTC7ReypcQ6DUho4j1?cluster=devnet",
+    "request_card_pack": "https://explorer.solana.com/tx/4BsqK41Mbsq4HuBgBfDAnxKK66jBrwfq7fVPuvbhguChxQ5ESeUt9KeSDWZ3WZTU3af2TjJ8XSmRVRJSmYiiDzvz?cluster=devnet",
+    "commit_and_undelegate": "https://explorer.solana.com/tx/4cRfwRpEWdNNsis6b3ziZdN4PWGG4YtywzDB19Tp9VTe8YHNs3e8VhEnkZv8LUyiSw5UFTabSeWePjTorRwS9yvQ?cluster=devnet"
+  }
+}

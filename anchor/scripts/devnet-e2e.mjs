@@ -7,12 +7,12 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import {
   Connection, Keypair, PublicKey, SystemProgram, Transaction,
-  TransactionInstruction, sendAndConfirmTransaction,
+  TransactionInstruction,
 } from "@solana/web3.js";
 import * as mb from "@magicblock-labs/ephemeral-rollups-sdk";
 
 const PROGRAM_ID = new PublicKey("BGDau2oSTwtWnAQDhUQAh4Tn79H5EK8aq97QMb2MJFtu");
-const BASE_RPC = process.env.BASE_RPC || "https://rpc.magicblock.app/devnet";
+const BASE_RPC = process.env.BASE_RPC || "https://api.devnet.solana.com";
 const ROUTER = process.env.ROUTER || "https://devnet-router.magicblock.app/";
 const VRF_EPHEMERAL_QUEUE = new PublicKey("5hBR571xnXppuCPveTrctfTU7tJLSN94nq7kv7FRK5Tc");
 const VRF_PROGRAM = new PublicKey("Vrf1RNUjXmQGjmQrQLvJHs9SNkvDJEsRVFPkfSQUwGz");
@@ -22,7 +22,14 @@ const SLOT_HASHES = new PublicKey("SysvarS1otHashes111111111111111111111111111")
 
 const wallet = Keypair.fromSecretKey(Uint8Array.from(JSON.parse(
   readFileSync(process.env.WALLET || `${process.env.HOME}/.config/solana-blitz/devnet-wallet.json`, "utf8"))));
-const base = new Connection(BASE_RPC, "confirmed");
+// HTTP-only connections: websocket subscriptions fail with EPROTO through
+// the egress proxy, so confirmation is done by polling
+// getSignatureStatuses (see send()). wsEndpoint is pinned to a dead local
+// address so no wss subscription is ever attempted.
+const makeConn = (url) => new Connection(url, {
+  commitment: "confirmed", wsEndpoint: "ws://127.0.0.1:1",
+});
+const base = makeConn(BASE_RPC);
 const [game] = PublicKey.findProgramAddressSync(
   [Buffer.from("candle-clash"), wallet.publicKey.toBuffer()], PROGRAM_ID);
 // Caller identity PDA the program signs the VRF request with:
@@ -41,11 +48,66 @@ const proof = { program: PROGRAM_ID.toBase58(), wallet: wallet.publicKey.toBase5
   gamePda: game.toBase58(), baseRpc: BASE_RPC, steps: {} };
 
 async function send(conn, label, instruction) {
-  const tx = new Transaction().add(instruction);
-  const sig = await sendAndConfirmTransaction(conn, tx, [wallet], { commitment: "confirmed" });
-  proof.steps[label] = sig;
-  console.log(`${label}: ${sig}`);
-  return sig;
+  // Polling confirmation (no websocket): sign + sendRawTransaction, then
+  // poll getSignatureStatuses until confirmed/finalized, error, or the
+  // blockhash expires (then rebuild with a fresh blockhash, max 3 tries).
+  let lastErr;
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    const { blockhash, lastValidBlockHeight } =
+      await conn.getLatestBlockhash("confirmed");
+    const tx = new Transaction({
+      feePayer: wallet.publicKey, blockhash, lastValidBlockHeight,
+    }).add(instruction);
+    tx.sign(wallet);
+    let sig;
+    try {
+      sig = await conn.sendRawTransaction(tx.serialize(), {
+        skipPreflight: false, preflightCommitment: "confirmed",
+        maxRetries: 5,
+      });
+    } catch (e) {
+      lastErr = e;
+      console.log(`${label} attempt ${attempt} send failed: ${e.message}`);
+      if (e.logs) console.log(e.logs.join("\n"));
+      await sleep(3000);
+      continue;
+    }
+    console.log(`${label} attempt ${attempt} sent: ${sig}`);
+    const deadline = Date.now() + 120_000;
+    while (Date.now() < deadline) {
+      const { value } = await conn.getSignatureStatuses([sig], {
+        searchTransactionHistory: true,
+      });
+      const st = value[0];
+      if (st) {
+        if (st.err) {
+          let logs = "";
+          try {
+            const t = await conn.getTransaction(sig, {
+              commitment: "confirmed", maxSupportedTransactionVersion: 0,
+            });
+            logs = (t?.meta?.logMessages || []).join("\n");
+          } catch {}
+          throw new Error(`${label} tx failed ${JSON.stringify(st.err)}\n${logs}`);
+        }
+        if (st.confirmationStatus === "confirmed" ||
+            st.confirmationStatus === "finalized") {
+          proof.steps[label] = sig;
+          console.log(`${label}: ${sig} (${st.confirmationStatus})`);
+          return sig;
+        }
+      }
+      // Expired blockhash and still unseen -> rebuild fresh.
+      try {
+        const height = await conn.getBlockHeight("confirmed");
+        if (!st && height > lastValidBlockHeight) break;
+      } catch {}
+      await sleep(2000);
+    }
+    lastErr = new Error(`${label} not confirmed before blockhash expiry`);
+    console.log(`${label} attempt ${attempt}: ${lastErr.message}, retrying`);
+  }
+  throw lastErr;
 }
 
 function parseGame(data) {
@@ -79,28 +141,41 @@ async function delegationStatus() {
   return body.result;
 }
 
-// 1) initialize on base layer
-await send(base, "initialize", ix("initialize", [
-  meta(wallet.publicKey, true), meta(game), meta(SystemProgram.programId, false, false),
-]));
+// 1) initialize on base layer (idempotent: skip if PDA already exists,
+// e.g. a previous run's initialize landed before its ws confirm died)
+const existing = await base.getAccountInfo(game, "confirmed");
+if (existing) {
+  console.log(`initialize: skipped, game PDA exists owner=${existing.owner.toBase58()}`);
+  proof.steps.initialize = "skipped-existing";
+} else {
+  await send(base, "initialize", ix("initialize", [
+    meta(wallet.publicKey, true), meta(game), meta(SystemProgram.programId, false, false),
+  ]));
+}
 await readGame(base, "after initialize (base)");
 
 // 2) delegate to ER (base layer tx). PDA helpers from the MagicBlock SDK.
 const buffer = mb.delegateBufferPdaFromDelegatedAccountAndOwnerProgram(game, PROGRAM_ID);
 const record = mb.delegationRecordPdaFromDelegatedAccount(game);
 const metadata = mb.delegationMetadataPdaFromDelegatedAccount(game);
-await send(base, "delegate", ix("delegate", [
-  meta(wallet.publicKey, true), meta(buffer), meta(record), meta(metadata),
-  meta(game), meta(PROGRAM_ID, false, false),
-  meta(mb.DELEGATION_PROGRAM_ID, false, false),
-  meta(SystemProgram.programId, false, false),
-]));
+const preDelegate = await delegationStatus().catch(() => null);
+if (preDelegate?.isDelegated) {
+  console.log("delegate: skipped, already delegated");
+  proof.steps.delegate = "skipped-existing";
+} else {
+  await send(base, "delegate", ix("delegate", [
+    meta(wallet.publicKey, true), meta(buffer), meta(record), meta(metadata),
+    meta(game), meta(PROGRAM_ID, false, false),
+    meta(mb.DELEGATION_PROGRAM_ID, false, false),
+    meta(SystemProgram.programId, false, false),
+  ]));
+}
 await sleep(3000);
 const status = await delegationStatus();
 if (!status?.isDelegated) throw new Error("not delegated per router");
 const erEndpoint = status.fqdn.startsWith("http") ? status.fqdn : `https://${status.fqdn}`;
 proof.erEndpoint = erEndpoint;
-const er = new Connection(erEndpoint, "confirmed");
+const er = makeConn(erEndpoint);
 await readGame(er, "after delegate (ER)");
 
 // 3) three winning rounds on the ER (demo prices, points only)
@@ -148,8 +223,10 @@ for (let i = 0; i < 30; i++) {
 const final = await readGame(base, "final (base)");
 proof.finalState = final.state;
 proof.finalOwner = final.owner;
-proof.explorer = Object.fromEntries(Object.entries(proof.steps).map(([k, sig]) =>
-  [k, `https://explorer.solana.com/tx/${sig}?cluster=devnet`]));
+proof.explorer = Object.fromEntries(Object.entries(proof.steps)
+  .filter(([, sig]) => /^[1-9A-HJ-NP-Za-km-z]{80,}$/.test(sig))
+  .map(([k, sig]) =>
+    [k, `https://explorer.solana.com/tx/${sig}?cluster=devnet`]));
 writeFileSync(new URL("../devnet-proof.json", import.meta.url),
   JSON.stringify(proof, null, 2) + "\n");
 console.log("PROOF WRITTEN", JSON.stringify(proof.finalState));

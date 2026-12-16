@@ -3,3 +3,4 @@ anchor/node_modules/
 *.json.keypair
 devnet-wallet.json
 *-program.json
+sbf-build-*.log

@@ -31,8 +31,8 @@ Oracle price attestation for settle, session keys in the web client,
 Metaplex card minting on commit.
 
 ## Links to fill at submit time
-- Demo URL: <PUBLIC_DEMO_URL>
-- GitHub repo: <GITHUB_REPO_URL>
+- Demo URL: https://saiyanmuse996.github.io/candle-clash/
+- GitHub repo: https://github.com/saiyanmuse996/candle-clash
 - Video (<=2 min): <VIDEO_URL>
 - Devnet program: BGDau2oSTwtWnAQDhUQAh4Tn79H5EK8aq97QMb2MJFtu
   https://explorer.solana.com/address/BGDau2oSTwtWnAQDhUQAh4Tn79H5EK8aq97QMb2MJFtu?cluster=devnet

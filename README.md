@@ -4,7 +4,8 @@
 multiplier, rip a collectible card pack (VRF rarity) every 3 wins.
 
 ## Play the demo
-Open `index.html` in any browser (no build, no wallet, no funds).
+Live: https://saiyanmuse996.github.io/candle-clash/ — or open `index.html`
+in any browser (no build, no wallet, no funds).
 Points are demo-only; the price feed is simulated locally and labeled as such.
 
 ## Why MagicBlock
